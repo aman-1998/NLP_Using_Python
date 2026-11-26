@@ -18,3 +18,5 @@ scikit-learn
 nltk
 charset-normalizer
 tensorflow
+tensorboard
+matplotlib
