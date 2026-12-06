@@ -1,0 +1,23 @@
+# To install the required packages, run:
+# conda activate ./venv
+# pip install -r requirements.txt
+# ./venv/Scripts/pip install -r requirements.txt
+
+# If you want to install a package individually, run:
+# pip install package_name
+
+# Required packages for the project
+ipykernel
+numpy
+pandas
+matplotlib
+seaborn
+flask
+memory_profiler
+streamlit
+scikit-learn
+nltk
+charset-normalizer
+tensorflow
+tensorboard
+matplotlib
