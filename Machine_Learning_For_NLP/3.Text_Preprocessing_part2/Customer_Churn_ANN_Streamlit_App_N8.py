@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import numpy as np
 import tensorflow as tf
@@ -5,17 +6,28 @@ from sklearn.preprocessing import StandardScaler, LabelEncoder, OneHotEncoder
 import pandas as pd
 import pickle
 
-trained_model = tf.keras.models.load_model('3.Text_Preprocessing_part2/pickle/model.h5')
+# Find the directory containing this Python script
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-with open("3.Text_Preprocessing_part2/pickle/label_encoder_gender.pkl", "rb") as file:
+# Find the pickle folder inside the script directory
+PICKLE_DIR = os.path.join(BASE_DIR, "pickle")
+
+# Load trained model
+trained_model = tf.keras.models.load_model(
+    os.path.join(PICKLE_DIR, "model.h5")
+)
+
+# Load encoders and scaler
+with open(os.path.join(PICKLE_DIR, "label_encoder_gender.pkl"), "rb") as file:
     label_encoder_gender = pickle.load(file)
-    
-with open("3.Text_Preprocessing_part2/pickle/one_hot_encoder_geo.pkl", "rb") as file:
+
+with open(os.path.join(PICKLE_DIR, "one_hot_encoder_geo.pkl"), "rb") as file:
     one_hot_encoder_geo = pickle.load(file)
-    
-with open("3.Text_Preprocessing_part2/pickle/scaler.pkl", "rb") as file:
+
+with open(os.path.join(PICKLE_DIR, "scaler.pkl"), "rb") as file:
     scaler = pickle.load(file)
-    
+
+
 st.title("Customer Churn Prediction")
 
 geography = st.selectbox("Geography", one_hot_encoder_geo.categories_[0])
@@ -26,8 +38,8 @@ credit_score = st.number_input("Credit Score")
 estimated_salary = st.number_input("Estimated Salary")
 tenure = st.slider("Tenure", 0, 10)
 num_of_products = st.slider("Number Of Products", 1, 4)
-has_cr_card = st.selectbox("Has Credit Card", [0,1])
-is_active_member = st.selectbox("Is Active Member", [0,1])
+has_cr_card = st.selectbox("Has Credit Card", [0, 1])
+is_active_member = st.selectbox("Is Active Member", [0, 1])
 
 input_data = pd.DataFrame({
     "CreditScore": [credit_score],
@@ -42,19 +54,27 @@ input_data = pd.DataFrame({
 })
 
 geo_encoded = one_hot_encoder_geo.transform([[geography]]).toarray()
-geo_encoded_df = pd.DataFrame(geo_encoded, columns=one_hot_encoder_geo.get_feature_names_out(["Geography"]))
 
-input_data = pd.concat([input_data.reset_index(drop=True), geo_encoded_df], axis=1)
+geo_encoded_df = pd.DataFrame(
+    geo_encoded,
+    columns=one_hot_encoder_geo.get_feature_names_out(["Geography"])
+)
+
+input_data = pd.concat(
+    [input_data.reset_index(drop=True), geo_encoded_df],
+    axis=1
+)
 
 input_data_scaled = scaler.transform(input_data)
 
 prediction = trained_model.predict(input_data_scaled)
 
-prediction_probablity = prediction[0][0]
+prediction_probability = prediction[0][0]
 
-st.write(f"Churn Probablity: {prediction_probablity:.2f}")
+st.write(f"Churn Probability: {prediction_probability:.2f}")
+st.write(f"Retention Probability: {1 - prediction_probability:.2f}")
 
-if prediction_probablity > 0.5:
+if prediction_probability > 0.5:
     st.write("Customer is likely to churn")
 else:
     st.write("Customer is not likely to churn")
