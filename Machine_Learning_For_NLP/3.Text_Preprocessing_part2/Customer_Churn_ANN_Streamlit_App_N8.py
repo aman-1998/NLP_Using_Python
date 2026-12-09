@@ -80,3 +80,22 @@ else:
     st.write("Customer is not likely to churn")
 
 # Open application at http://localhost:8501 
+
+# For deployment in streamlit cloud it's folder structure should be like this:
+
+# NLP_Using_Python/
+# │
+# └── Machine_Learning_For_NLP/
+#     │
+#     └── 3.Text_Preprocessing_part2/
+#         │
+#         ├── Customer_Churn_ANN_Streamlit_App_N8.py
+#         ├── requirements.txt
+#         │
+#         └── pickle/
+#             ├── model.h5
+#             ├── label_encoder_gender.pkl
+#             ├── one_hot_encoder_geo.pkl
+#             └── scaler.pkl
+
+# Live app link : https://customer-churn-prediction-aman.streamlit.app
